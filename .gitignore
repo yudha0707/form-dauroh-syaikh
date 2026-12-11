@@ -1,0 +1,14 @@
+# Database lokal (jangan pernah ditimpa ke server live)
+data.sqlite
+data.sqlite-wal
+data.sqlite-shm
+
+# Environment & log lokal
+.env
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
