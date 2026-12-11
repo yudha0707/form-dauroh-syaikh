@@ -280,7 +280,7 @@ header('Content-Type: text/html; charset=UTF-8');
                 <label for="manual_reg_code" class="block text-sm font-medium text-zinc-800 mb-1.5">
                   Input Kode Registrasi / Scanner USB
                 </label>
-                <input type="text" id="manual_reg_code" placeholder="DRH-0001-XXXX" autocomplete="off"
+                <input type="text" id="manual_reg_code" placeholder="DRH-8K9M-4P2X" autocomplete="off"
                   class="w-full min-h-[44px] px-3.5 py-2.5 text-sm font-mono bg-white border border-stone-300 rounded-lg text-zinc-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
                 <p class="mt-1 text-xs text-zinc-500">Arahkan kursor di kolom ini untuk scanner USB, lalu tekan Enter.</p>
               </div>

@@ -437,7 +437,7 @@ try {
                 json_response(['ok' => false, 'message' => 'Kode registrasi tidak ditemukan.'], 422);
             }
 
-            // Support QR payload formatted like "DAUROH|DRH-0001-XXXX" or plain "DRH-0001-XXXX"
+            // Support QR payload formatted like "DAUROH|DRH-8K9M-4P2X" or plain "DRH-8K9M-4P2X"
             if (str_contains($code, '|')) {
                 $parts = explode('|', $code);
                 $code = trim((string) end($parts));

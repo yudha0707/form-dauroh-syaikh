@@ -267,7 +267,7 @@ header('Content-Type: text/html; charset=UTF-8');
         </button>
       </div>
       <p class="text-sm text-zinc-600 mb-5">
-        Masukkan Kode Registrasi (contoh: DRH-0001-XXXX) atau Nomor WhatsApp yang digunakan saat mendaftar.
+        Masukkan Kode Registrasi (contoh: DRH-8K9M-4P2X) atau Nomor WhatsApp yang digunakan saat mendaftar.
       </p>
 
       <div id="lookup-alert" class="hidden mb-4 px-4 py-3 rounded-lg text-sm border" role="alert"></div>
@@ -315,7 +315,7 @@ header('Content-Type: text/html; charset=UTF-8');
             </div>
           </div>
           <div id="tk-code" class="font-mono text-sm font-semibold px-3 py-1.5 rounded-md bg-white border border-stone-300 text-zinc-900">
-            DRH-0000-XXXX
+            DRH-XXXX-XXXX
           </div>
         </div>
 

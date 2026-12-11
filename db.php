@@ -123,16 +123,18 @@ function normalize_wa(string $raw): string
 
 function generate_reg_code(PDO $pdo): string
 {
-    $count = (int) $pdo->query('SELECT COALESCE(MAX(id), 0) FROM registrations')->fetchColumn();
-    $next = $count + 1;
-    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    // Karakter acak tanpa angka dan huruf yang membingungkan (tanpa 0, O, 1, I)
+    $chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $charsLen = strlen($chars);
 
-    for ($attempt = 0; $attempt < 15; $attempt++) {
-        $suffix = '';
+    for ($attempt = 0; $attempt < 30; $attempt++) {
+        $part1 = '';
+        $part2 = '';
         for ($i = 0; $i < 4; $i++) {
-            $suffix .= $chars[random_int(0, strlen($chars) - 1)];
+            $part1 .= $chars[random_int(0, $charsLen - 1)];
+            $part2 .= $chars[random_int(0, $charsLen - 1)];
         }
-        $code = sprintf('DRH-%04d-%s', $next + $attempt, $suffix);
+        $code = 'DRH-' . $part1 . '-' . $part2;
         $check = $pdo->prepare('SELECT 1 FROM registrations WHERE reg_code = :code');
         $check->execute([':code' => $code]);
         if (!$check->fetchColumn()) {
