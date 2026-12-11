@@ -231,7 +231,7 @@ header('Content-Type: text/html; charset=UTF-8');
                   <th class="py-3 px-4 w-12">No</th>
                   <th class="py-3 px-4 whitespace-nowrap">Kode &amp; Waktu</th>
                   <th class="py-3 px-4">Nama &amp; WA</th>
-                  <th class="py-3 px-4">Pesantren / Mengajar / Yayasan</th>
+                  <th class="py-3 px-4">Jenis / Informasi Lembaga</th>
                   <th class="py-3 px-4">Alamat</th>
                   <th class="py-3 px-4 whitespace-nowrap">Kehadiran</th>
                   <th class="py-3 px-4 whitespace-nowrap">Aksi</th>
@@ -568,7 +568,7 @@ header('Content-Type: text/html; charset=UTF-8');
                   + '<td class="py-3.5 px-4 text-zinc-500">' + (idx + 1) + '</td>'
                   + '<td class="py-3.5 px-4 whitespace-nowrap"><div class="font-mono text-xs font-semibold text-zinc-900">' + escHtml(r.reg_code) + '</div><div class="text-xs text-zinc-500 mt-0.5">' + escHtml(r.created_at) + '</div></td>'
                   + '<td class="py-3.5 px-4"><div class="font-semibold text-zinc-900">' + escHtml(r.nama_lengkap) + '</div><div class="text-xs text-zinc-500 mt-0.5">' + escHtml(r.no_wa) + '</div></td>'
-                  + '<td class="py-3.5 px-4"><div class="font-medium text-zinc-900">' + escHtml(r.nama_pesantren) + '</div><div class="text-xs text-zinc-500 mt-0.5">Mengajar: ' + escHtml(r.tempat_mengajar) + '</div><div class="text-xs text-zinc-500">Yayasan: ' + escHtml(r.nama_yayasan) + '</div></td>'
+                  + '<td class="py-3.5 px-4"><div class="inline-flex px-2 py-0.5 rounded text-xs font-semibold ' + (r.registration_type === 'pribadi' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200') + '">' + (r.registration_type === 'pribadi' ? 'Pribadi' : 'Utusan Lembaga') + '</div>' + (r.registration_type === 'pribadi' ? '<div class="text-xs text-zinc-500 mt-1">Izin pribadi: ' + (Number(r.konfirmasi_izin_pribadi) === 1 ? 'Disetujui' : 'Belum') + '</div>' : '<div class="font-medium text-zinc-900 mt-1">' + escHtml(r.nama_pesantren) + '</div><div class="text-xs text-zinc-500 mt-0.5">Mengajar: ' + escHtml(r.tempat_mengajar) + '</div><div class="text-xs text-zinc-500">Yayasan: ' + escHtml(r.nama_yayasan) + '</div>') + '</td>'
                   + '<td class="py-3.5 px-4 text-xs text-zinc-700 max-w-[220px]">' + escHtml(r.alamat_lengkap) + '</td>'
                   + '<td class="py-3.5 px-4 whitespace-nowrap">' + statusBadge + '</td>'
                   + '<td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-1.5">'
@@ -678,7 +678,9 @@ header('Content-Type: text/html; charset=UTF-8');
 
           function openQrModal(row) {
             document.getElementById('mq-nama').textContent = row.nama_lengkap;
-            document.getElementById('mq-pesantren').textContent = row.nama_pesantren + ' (' + row.nama_yayasan + ')';
+            document.getElementById('mq-pesantren').textContent = row.registration_type === 'pribadi'
+              ? 'Pendaftaran Pribadi'
+              : row.nama_pesantren + ' (' + row.nama_yayasan + ')';
             document.getElementById('mq-code').textContent = row.reg_code;
             window.DaurohQR.drawToCanvas(document.getElementById('mq-canvas'), 'DAUROH|' + row.reg_code, {
               size: 210,

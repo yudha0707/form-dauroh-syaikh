@@ -49,6 +49,7 @@ try {
                 json_response(['ok' => false, 'message' => 'Metode tidak diizinkan.'], 405);
             }
 
+            $registrationType = ($input['registration_type'] ?? 'utusan_lembaga') === 'pribadi' ? 'pribadi' : 'utusan_lembaga';
             $nama = clean_text($input['nama_lengkap'] ?? '', 150);
             $alamat = clean_text($input['alamat_lengkap'] ?? '', 400);
             $noWaRaw = clean_text($input['no_wa'] ?? '', 30);
@@ -56,6 +57,7 @@ try {
             $tempatMengajar = clean_text($input['tempat_mengajar'] ?? '', 180);
             $namaPesantren = clean_text($input['nama_pesantren'] ?? '', 180);
             $namaYayasan = clean_text($input['nama_yayasan'] ?? '', 180);
+            $kIzinPribadi = !empty($input['konfirmasi_izin_pribadi']) ? 1 : 0;
 
             $kBahasa = !empty($input['konfirmasi_bahasa']) ? 1 : 0;
             $kSelesai = !empty($input['konfirmasi_selesai']) ? 1 : 0;
@@ -71,14 +73,18 @@ try {
             if ($noWaNorm === '' || strlen($noWaNorm) < 9 || strlen($noWaNorm) > 16) {
                 $errors['no_wa'] = 'Masukkan nomor WhatsApp aktif yang valid (contoh: 081234567890).';
             }
-            if ($tempatMengajar === '') {
-                $errors['tempat_mengajar'] = 'Tempat mengajar wajib diisi.';
-            }
-            if ($namaPesantren === '') {
-                $errors['nama_pesantren'] = 'Nama pesantren wajib diisi.';
-            }
-            if ($namaYayasan === '') {
-                $errors['nama_yayasan'] = 'Nama yayasan wajib diisi.';
+            if ($registrationType === 'utusan_lembaga') {
+                if ($tempatMengajar === '') {
+                    $errors['tempat_mengajar'] = 'Tempat mengajar wajib diisi.';
+                }
+                if ($namaPesantren === '') {
+                    $errors['nama_pesantren'] = 'Nama pesantren wajib diisi.';
+                }
+                if ($namaYayasan === '') {
+                    $errors['nama_yayasan'] = 'Nama yayasan wajib diisi.';
+                }
+            } elseif (!$kIzinPribadi) {
+                $errors['konfirmasi_pribadi'] = 'Konfirmasi telah mendapat izin secara pribadi wajib dicentang.';
             }
             if (!$kBahasa || !$kSelesai || !$kDisiplin) {
                 $errors['konfirmasi'] = 'Ketiga pernyataan konfirmasi wajib dicentang untuk mendaftar.';
@@ -133,13 +139,13 @@ try {
                 $stmt = $pdo->prepare("
                     INSERT INTO registrations (
                         reg_code, nama_lengkap, alamat_lengkap, no_wa, no_wa_normalized,
-                        tempat_mengajar, nama_pesantren, nama_yayasan,
-                        konfirmasi_bahasa, konfirmasi_selesai, konfirmasi_disiplin,
+                        registration_type, tempat_mengajar, nama_pesantren, nama_yayasan,
+                        konfirmasi_bahasa, konfirmasi_selesai, konfirmasi_disiplin, konfirmasi_izin_pribadi,
                         checked_in, checked_in_at, created_at
                     ) VALUES (
                         :reg_code, :nama, :alamat, :no_wa, :no_wa_norm,
-                        :tempat, :pesantren, :yayasan,
-                        1, 1, 1, 0, NULL, :created_at
+                        :registration_type, :tempat, :pesantren, :yayasan,
+                        1, 1, 1, :konfirmasi_izin_pribadi, 0, NULL, :created_at
                     )
                 ");
                 $stmt->execute([
@@ -148,9 +154,11 @@ try {
                     ':alamat' => $alamat,
                     ':no_wa' => $noWaRaw,
                     ':no_wa_norm' => $noWaNorm,
+                    ':registration_type' => $registrationType,
                     ':tempat' => $tempatMengajar,
                     ':pesantren' => $namaPesantren,
                     ':yayasan' => $namaYayasan,
+                    ':konfirmasi_izin_pribadi' => $kIzinPribadi,
                     ':created_at' => $now,
                 ]);
 

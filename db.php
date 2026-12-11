@@ -50,12 +50,14 @@ function init_schema(PDO $pdo): void
             alamat_lengkap TEXT NOT NULL,
             no_wa TEXT NOT NULL,
             no_wa_normalized TEXT NOT NULL,
+            registration_type TEXT NOT NULL DEFAULT 'utusan_lembaga',
             tempat_mengajar TEXT NOT NULL,
             nama_pesantren TEXT NOT NULL,
             nama_yayasan TEXT NOT NULL,
             konfirmasi_bahasa INTEGER NOT NULL DEFAULT 1,
             konfirmasi_selesai INTEGER NOT NULL DEFAULT 1,
             konfirmasi_disiplin INTEGER NOT NULL DEFAULT 1,
+            konfirmasi_izin_pribadi INTEGER NOT NULL DEFAULT 0,
             checked_in INTEGER NOT NULL DEFAULT 0,
             checked_in_at TEXT DEFAULT NULL,
             created_at TEXT NOT NULL
@@ -65,6 +67,15 @@ function init_schema(PDO $pdo): void
         CREATE INDEX IF NOT EXISTS idx_registrations_code ON registrations(reg_code);
         CREATE INDEX IF NOT EXISTS idx_registrations_checkin ON registrations(checked_in);
     ");
+
+    // Migrasi aman untuk database yang sudah memiliki tabel registrations.
+    $columns = $pdo->query('PRAGMA table_info(registrations)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('registration_type', $columns, true)) {
+        $pdo->exec("ALTER TABLE registrations ADD COLUMN registration_type TEXT NOT NULL DEFAULT 'utusan_lembaga'");
+    }
+    if (!in_array('konfirmasi_izin_pribadi', $columns, true)) {
+        $pdo->exec('ALTER TABLE registrations ADD COLUMN konfirmasi_izin_pribadi INTEGER NOT NULL DEFAULT 0');
+    }
 
     $defaults = [
         'quota' => '100',

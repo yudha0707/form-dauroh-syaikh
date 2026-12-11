@@ -163,6 +163,19 @@ header('Content-Type: text/html; charset=UTF-8');
               <span class="text-xs text-zinc-500">Wajib diisi lengkap</span>
             </div>
 
+            <div class="mb-5">
+              <span class="block text-sm font-medium text-zinc-800 mb-2">Jenis Pendaftaran <span class="text-red-700">*</span></span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-start gap-3 p-4 rounded-lg border-2 border-emerald-700 bg-emerald-50/60 cursor-pointer" id="registration-type-institution-box">
+                  <input type="radio" name="registration_type" id="registration_type_institution" value="utusan_lembaga" checked class="mt-0.5 w-4 h-4 accent-emerald-800 shrink-0">
+                  <span><span class="block text-sm font-semibold text-zinc-900">Utusan Lembaga</span><span class="block mt-0.5 text-xs text-zinc-600">Mendaftar sebagai perwakilan dari lembaga.</span></span>
+                </label>
+                <label class="flex items-start gap-3 p-4 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer" id="registration-type-personal-box">
+                  <input type="radio" name="registration_type" id="registration_type_personal" value="pribadi" class="mt-0.5 w-4 h-4 accent-emerald-800 shrink-0">
+                  <span><span class="block text-sm font-semibold text-zinc-900">Pribadi</span><span class="block mt-0.5 text-xs text-zinc-600">Mendaftar atas nama pribadi, bukan utusan lembaga.</span></span>
+                </label>
+              </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div class="sm:col-span-2">
                 <label for="nama_lengkap" class="block text-sm font-medium text-zinc-800 mb-1.5">
@@ -195,34 +208,22 @@ header('Content-Type: text/html; charset=UTF-8');
                 <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="no_wa"></p>
               </div>
 
-              <div>
-                <label for="tempat_mengajar" class="block text-sm font-medium text-zinc-800 mb-1.5">
-                  Tempat Mengajar <span class="text-red-700">*</span>
-                </label>
-                <input type="text" id="tempat_mengajar" name="tempat_mengajar" required maxlength="180"
-                  placeholder="Unit atau lembaga tempat mengajar"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
-                <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="tempat_mengajar"></p>
-              </div>
-
-              <div>
-                <label for="nama_pesantren" class="block text-sm font-medium text-zinc-800 mb-1.5">
-                  Nama Pesantren <span class="text-red-700">*</span>
-                </label>
-                <input type="text" id="nama_pesantren" name="nama_pesantren" required maxlength="180"
-                  placeholder="Nama pondok pesantren"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
-                <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_pesantren"></p>
-              </div>
-
-              <div>
-                <label for="nama_yayasan" class="block text-sm font-medium text-zinc-800 mb-1.5">
-                  Nama Yayasan <span class="text-red-700">*</span>
-                </label>
-                <input type="text" id="nama_yayasan" name="nama_yayasan" required maxlength="180"
-                  placeholder="Nama yayasan menaungi"
-                  class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
-                <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_yayasan"></p>
+              <div id="institution-fields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <div>
+                  <label for="tempat_mengajar" class="block text-sm font-medium text-zinc-800 mb-1.5">Tempat Mengajar <span class="text-red-700">*</span></label>
+                  <input type="text" id="tempat_mengajar" name="tempat_mengajar" maxlength="180" placeholder="Unit atau lembaga tempat mengajar" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+                  <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="tempat_mengajar"></p>
+                </div>
+                <div>
+                  <label for="nama_pesantren" class="block text-sm font-medium text-zinc-800 mb-1.5">Nama Pesantren <span class="text-red-700">*</span></label>
+                  <input type="text" id="nama_pesantren" name="nama_pesantren" maxlength="180" placeholder="Nama pondok pesantren" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+                  <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_pesantren"></p>
+                </div>
+                <div>
+                  <label for="nama_yayasan" class="block text-sm font-medium text-zinc-800 mb-1.5">Nama Yayasan <span class="text-red-700">*</span></label>
+                  <input type="text" id="nama_yayasan" name="nama_yayasan" maxlength="180" placeholder="Nama yayasan menaungi" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+                  <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_yayasan"></p>
+                </div>
               </div>
             </div>
           </div>
@@ -252,6 +253,13 @@ header('Content-Type: text/html; charset=UTF-8');
                   class="mt-0.5 w-5 h-5 rounded border-stone-400 text-emerald-800 accent-emerald-800 cursor-pointer shrink-0">
                 <span class="text-sm text-zinc-800 leading-relaxed">Saya bersedia mengikuti Dauroh Syaikh dengan disiplin dan menaati tata tertib yang berlaku. <span class="text-red-700">*</span></span>
               </label>
+            </div>
+            <div id="personal-confirmation" class="hidden mt-3">
+              <label for="konfirmasi_izin_pribadi" data-confirm-box="konfirmasi_izin_pribadi" class="flex items-start gap-3 p-3.5 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer transition-colors">
+                <input type="checkbox" id="konfirmasi_izin_pribadi" name="konfirmasi_izin_pribadi" value="1" class="mt-0.5 w-5 h-5 rounded border-stone-400 text-emerald-800 accent-emerald-800 cursor-pointer shrink-0">
+                <span class="text-sm text-zinc-800 leading-relaxed">Telah Mendapat Izin Secara Pribadi Dari Lembaga Terkait Untuk Mengikuti Dauroh Ini <span class="text-red-700">*</span></span>
+              </label>
+              <p class="hidden mt-2 text-xs font-medium text-red-700" data-error-for="konfirmasi_pribadi"></p>
             </div>
             <p class="hidden mt-2 text-xs font-medium text-red-700" data-error-for="konfirmasi"></p>
           </div>
@@ -339,14 +347,18 @@ header('Content-Type: text/html; charset=UTF-8');
               <dd id="tk-wa" class="mt-0.5 font-semibold text-zinc-900"></dd>
             </div>
             <div>
+              <dt class="text-xs font-medium text-zinc-500">Jenis Pendaftaran</dt>
+              <dd id="tk-registration-type" class="mt-0.5 font-medium text-zinc-900"></dd>
+            </div>
+            <div id="ticket-institution-fields">
               <dt class="text-xs font-medium text-zinc-500">Tempat Mengajar</dt>
               <dd id="tk-tempat" class="mt-0.5 font-medium text-zinc-900"></dd>
             </div>
-            <div>
+            <div id="ticket-pesantren-field">
               <dt class="text-xs font-medium text-zinc-500">Nama Pesantren</dt>
               <dd id="tk-pesantren" class="mt-0.5 font-medium text-zinc-900"></dd>
             </div>
-            <div>
+            <div id="ticket-yayasan-field">
               <dt class="text-xs font-medium text-zinc-500">Nama Yayasan</dt>
               <dd id="tk-yayasan" class="mt-0.5 font-medium text-zinc-900"></dd>
             </div>
@@ -480,6 +492,11 @@ header('Content-Type: text/html; charset=UTF-8');
       function renderTicket(participant, bannerText, adminWaOverride, adminWa2Override, waGroupOverride) {
         currentParticipant = participant;
         document.getElementById('tk-code').textContent = participant.reg_code;
+        const personalRegistration = participant.registration_type === 'pribadi';
+        document.getElementById('tk-registration-type').textContent = personalRegistration ? 'Pribadi' : 'Utusan Lembaga';
+        document.getElementById('ticket-institution-fields').classList.toggle('hidden', personalRegistration);
+        document.getElementById('ticket-pesantren-field').classList.toggle('hidden', personalRegistration);
+        document.getElementById('ticket-yayasan-field').classList.toggle('hidden', personalRegistration);
         document.getElementById('tk-nama').textContent = participant.nama_lengkap;
         document.getElementById('tk-wa').textContent = participant.no_wa;
         document.getElementById('tk-tempat').textContent = participant.tempat_mengajar;
@@ -683,7 +700,32 @@ header('Content-Type: text/html; charset=UTF-8');
         }
 
         const confirmNames = ['konfirmasi_bahasa', 'konfirmasi_selesai', 'konfirmasi_disiplin'];
-        confirmNames.forEach((name) => {
+        const personalConfirmName = 'konfirmasi_izin_pribadi';
+        const typeInstitution = document.getElementById('registration_type_institution');
+        const typePersonal = document.getElementById('registration_type_personal');
+        const institutionFields = document.getElementById('institution-fields');
+        const personalConfirmation = document.getElementById('personal-confirmation');
+
+        function selectedRegistrationType() {
+          return typePersonal && typePersonal.checked ? 'pribadi' : 'utusan_lembaga';
+        }
+
+        function updateRegistrationTypeUI() {
+          const personal = selectedRegistrationType() === 'pribadi';
+          institutionFields.classList.toggle('hidden', personal);
+          personalConfirmation.classList.toggle('hidden', !personal);
+          ['tempat_mengajar', 'nama_pesantren', 'nama_yayasan'].forEach((name) => {
+            const field = regForm.elements[name];
+            if (field) field.required = !personal;
+          });
+          document.getElementById('registration-type-institution-box').className = 'flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer ' + (personal ? 'border-stone-200 hover:bg-stone-50' : 'border-emerald-700 bg-emerald-50/60');
+          document.getElementById('registration-type-personal-box').className = 'flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer ' + (personal ? 'border-emerald-700 bg-emerald-50/60' : 'border-stone-200 hover:bg-stone-50');
+          if (!personal) regForm.elements[personalConfirmName].checked = false;
+        }
+
+        [typeInstitution, typePersonal].forEach((radio) => radio.addEventListener('change', updateRegistrationTypeUI));
+        updateRegistrationTypeUI();
+        [ ...confirmNames, personalConfirmName ].forEach((name) => {
           const cb = regForm.elements[name];
           if (cb) {
             cb.addEventListener('change', () => {
@@ -692,7 +734,8 @@ header('Content-Type: text/html; charset=UTF-8');
                 box.classList.remove('border-red-400', 'bg-red-50/50');
                 box.classList.add('border-stone-200');
               }
-              const allChecked = confirmNames.every((n) => regForm.elements[n] && regForm.elements[n].checked);
+              const allChecked = confirmNames.every((n) => regForm.elements[n] && regForm.elements[n].checked)
+                && (selectedRegistrationType() !== 'pribadi' || regForm.elements[personalConfirmName].checked);
               if (allChecked) {
                 const errEl = regForm.querySelector('[data-error-for="konfirmasi"]');
                 if (errEl) {
@@ -730,7 +773,24 @@ header('Content-Type: text/html; charset=UTF-8');
             return;
           }
 
+          const registrationType = selectedRegistrationType();
+          if (registrationType === 'pribadi' && !regForm.elements[personalConfirmName].checked) {
+            const box = regForm.querySelector('[data-confirm-box="' + personalConfirmName + '"]');
+            if (box) {
+              box.classList.remove('border-stone-200');
+              box.classList.add('border-red-400', 'bg-red-50/50');
+            }
+            showFieldErrors({ konfirmasi_pribadi: 'Persetujuan izin secara pribadi wajib dicentang.' });
+            alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
+            alertEl.textContent = 'Mohon nyatakan bahwa Anda telah memperoleh izin secara pribadi dari lembaga terkait.';
+            alertEl.classList.remove('hidden');
+            window.DaurohAlert.warning('Konfirmasi Izin Wajib', 'Centang persetujuan izin pribadi sebelum melanjutkan pendaftaran.');
+            regForm.elements[personalConfirmName].focus();
+            return;
+          }
+
           const payload = {
+            registration_type: registrationType,
             nama_lengkap: regForm.nama_lengkap.value.trim(),
             alamat_lengkap: regForm.alamat_lengkap.value.trim(),
             no_wa: regForm.no_wa.value.trim(),
@@ -740,6 +800,7 @@ header('Content-Type: text/html; charset=UTF-8');
             konfirmasi_bahasa: regForm.konfirmasi_bahasa.checked ? 1 : 0,
             konfirmasi_selesai: regForm.konfirmasi_selesai.checked ? 1 : 0,
             konfirmasi_disiplin: regForm.konfirmasi_disiplin.checked ? 1 : 0,
+            konfirmasi_izin_pribadi: registrationType === 'pribadi' && regForm.elements[personalConfirmName].checked ? 1 : 0,
           };
 
           submitBtn.disabled = true;
@@ -767,6 +828,7 @@ header('Content-Type: text/html; charset=UTF-8');
 
             if (data.stats) updateSeatStrip(data.stats);
             regForm.reset();
+            updateRegistrationTypeUI();
             renderTicket(
               data.participant,
               'Pendaftaran berhasil disimpan. Wajib gabung grup WhatsApp di bawah ini, lalu simpan kartu QR Code untuk registrasi kedatangan.',

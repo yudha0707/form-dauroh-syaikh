@@ -41,10 +41,12 @@ $headers = [
     'Kode Registrasi',
     'Nama Lengkap',
     'Nomor WA Aktif',
+    'Jenis Pendaftaran',
     'Alamat Lengkap',
     'Tempat Mengajar',
     'Nama Pesantren',
     'Nama Yayasan',
+    'Konfirmasi Izin Pribadi',
     'Bahasa Arab Aktif & Pasif',
     'Siap Ikuti Sampai Selesai',
     'Siap Disiplin & Taat Tata Tertib',
@@ -53,7 +55,7 @@ $headers = [
     'Waktu Mendaftar',
 ];
 
-$colWidths = [6, 18, 28, 18, 36, 26, 26, 26, 22, 22, 24, 16, 20, 20];
+$colWidths = [6, 18, 28, 18, 20, 36, 26, 26, 26, 28, 22, 22, 24, 16, 20, 20];
 
 $sheetRowsXml = '';
 // Title banner row
@@ -81,10 +83,12 @@ foreach ($rows as $idx => $r) {
         (string) $r['reg_code'],
         (string) $r['nama_lengkap'],
         (string) $r['no_wa'],
+        ((string) ($r['registration_type'] ?? 'utusan_lembaga') === 'pribadi') ? 'Pribadi' : 'Utusan Lembaga',
         (string) $r['alamat_lengkap'],
         (string) $r['tempat_mengajar'],
         (string) $r['nama_pesantren'],
         (string) $r['nama_yayasan'],
+        ((int) ($r['konfirmasi_izin_pribadi'] ?? 0) === 1) ? 'Ya' : 'Tidak',
         ((int) $r['konfirmasi_bahasa'] === 1) ? 'Ya' : 'Tidak',
         ((int) $r['konfirmasi_selesai'] === 1) ? 'Ya' : 'Tidak',
         ((int) $r['konfirmasi_disiplin'] === 1) ? 'Ya' : 'Tidak',
@@ -118,8 +122,8 @@ $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     . $colsXml
     . '<sheetData>' . $sheetRowsXml . '</sheetData>'
     . '<mergeCells count="2">'
-    . '<mergeCell ref="A1:N1"/>'
-    . '<mergeCell ref="A2:N2"/>'
+    . '<mergeCell ref="A1:P1"/>'
+    . '<mergeCell ref="A2:P2"/>'
     . '</mergeCells>'
     . '</worksheet>';
 
