@@ -1,0 +1,33 @@
+name: Deploy Dauroh Syaikh ke Hosting via FTP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Upload ke Hosting Live (FTP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode terbaru dari GitHub
+        uses: actions/checkout@v4
+
+      - name: Sinkronisasi file ke server FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          protocol: ftp
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            data.sqlite
+            data.sqlite-wal
+            data.sqlite-shm
+            run-server.bat
+            README.md
