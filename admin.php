@@ -346,11 +346,18 @@ header('Content-Type: text/html; charset=UTF-8');
               <p class="mt-1 text-xs text-zinc-500">Muncul otomatis setelah peserta berhasil mendaftar agar segera bergabung ke grup.</p>
             </div>
 
-            <div class="sm:col-span-2">
-              <label for="set_admin_wa" class="block text-sm font-medium text-zinc-800 mb-1.5">Nomor WhatsApp Panitia (Opsional)</label>
+            <div>
+              <label for="set_admin_wa" class="block text-sm font-medium text-zinc-800 mb-1.5">Contact Person 1 (WhatsApp)</label>
               <input type="tel" id="set_admin_wa" name="admin_wa" maxlength="25" value="<?= htmlspecialchars($stats['admin_wa'], ENT_QUOTES, 'UTF-8') ?>" placeholder="08xxxxxxxxxx"
                 class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
-              <p class="mt-1 text-xs text-zinc-500">Jika diisi, tombol "Konfirmasi ke WA Panitia" muncul pada kartu pendaftar.</p>
+              <p class="mt-1 text-xs text-zinc-500">Nomor WA panitia 1.</p>
+            </div>
+
+            <div>
+              <label for="set_admin_wa_2" class="block text-sm font-medium text-zinc-800 mb-1.5">Contact Person 2 (WhatsApp)</label>
+              <input type="tel" id="set_admin_wa_2" name="admin_wa_2" maxlength="25" value="<?= htmlspecialchars($stats['admin_wa_2'], ENT_QUOTES, 'UTF-8') ?>" placeholder="08xxxxxxxxxx"
+                class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+              <p class="mt-1 text-xs text-zinc-500">Nomor WA panitia 2 (Opsional).</p>
             </div>
 
             <div class="sm:col-span-2">
@@ -892,6 +899,7 @@ header('Content-Type: text/html; charset=UTF-8');
                   quota: Number(document.getElementById('set_quota').value),
                   is_open: document.getElementById('set_is_open').value === '1' ? 1 : 0,
                   admin_wa: document.getElementById('set_admin_wa').value.trim(),
+                  admin_wa_2: document.getElementById('set_admin_wa_2').value.trim(),
                   wa_group_url: document.getElementById('set_wa_group_url').value.trim(),
                   scan_pin: document.getElementById('set_scan_pin').value.trim(),
                   event_info: document.getElementById('set_event_info').value.trim(),

@@ -136,11 +136,19 @@ header('Content-Type: text/html; charset=UTF-8');
             <button type="button" id="btn-closed-lookup" class="px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-900 transition-colors">
               Cek Bukti &amp; QR Code
             </button>
-            <?php if (trim($stats['admin_wa']) !== ''): ?>
-              <?php $waNum = normalize_wa($stats['admin_wa']); ?>
-              <a target="_blank" rel="noopener noreferrer" href="https://wa.me/<?= htmlspecialchars($waNum, ENT_QUOTES, 'UTF-8') ?>?text=<?= rawurlencode('Assalamualaikum panitia Dauroh Syaikh Dr. Amin Al Anshori, mohon informasi terkait kuota pendaftaran.') ?>" class="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-sm font-semibold border border-stone-300 text-zinc-800 hover:bg-stone-50 transition-colors">
-                Hubungi Panitia via WA
-              </a>
+            <?php if (trim($stats['admin_wa']) !== '' || trim($stats['admin_wa_2'] ?? '') !== ''): ?>
+              <?php if (trim($stats['admin_wa']) !== ''): ?>
+                <?php $waNum = normalize_wa($stats['admin_wa']); ?>
+                <a target="_blank" rel="noopener noreferrer" href="https://wa.me/<?= htmlspecialchars($waNum, ENT_QUOTES, 'UTF-8') ?>?text=<?= rawurlencode('Assalamualaikum panitia Dauroh Syaikh Dr. Amin Al Anshori, mohon informasi terkait kuota pendaftaran.') ?>" class="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-sm font-semibold border border-stone-300 text-zinc-800 hover:bg-stone-50 transition-colors">
+                  Hubungi CP 1 via WA
+                </a>
+              <?php endif; ?>
+              <?php if (trim($stats['admin_wa_2'] ?? '') !== ''): ?>
+                <?php $waNum2 = normalize_wa($stats['admin_wa_2']); ?>
+                <a target="_blank" rel="noopener noreferrer" href="https://wa.me/<?= htmlspecialchars($waNum2, ENT_QUOTES, 'UTF-8') ?>?text=<?= rawurlencode('Assalamualaikum panitia Dauroh Syaikh Dr. Amin Al Anshori, mohon informasi terkait kuota pendaftaran.') ?>" class="px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg text-sm font-semibold border border-stone-300 text-zinc-800 hover:bg-stone-50 transition-colors">
+                  Hubungi CP 2 via WA
+                </a>
+              <?php endif; ?>
             <?php endif; ?>
           </div>
         </div>
@@ -373,6 +381,9 @@ header('Content-Type: text/html; charset=UTF-8');
           <a href="#" target="_blank" rel="noopener noreferrer" id="btn-wa-confirm" class="hidden px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors">
             Konfirmasi ke WA Panitia
           </a>
+          <a href="#" target="_blank" rel="noopener noreferrer" id="btn-wa-confirm-2" class="hidden px-4 py-2.5 min-h-[44px] inline-flex items-center rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors">
+            Konfirmasi ke WA CP 2
+          </a>
           <button type="button" id="btn-back-to-form" class="px-4 py-2.5 min-h-[44px] rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-stone-100 text-sm font-medium transition-colors cursor-pointer sm:ml-auto">
             Kembali
           </button>
@@ -400,6 +411,7 @@ header('Content-Type: text/html; charset=UTF-8');
       'use strict';
 
       const ADMIN_WA = <?= json_encode($stats['admin_wa'], JSON_UNESCAPED_UNICODE) ?>;
+      const ADMIN_WA_2 = <?= json_encode($stats['admin_wa_2'] ?? '', JSON_UNESCAPED_UNICODE) ?>;
       const WA_GROUP_URL = <?= json_encode($stats['wa_group_url'], JSON_UNESCAPED_UNICODE) ?>;
       let currentParticipant = null;
 
@@ -465,7 +477,7 @@ header('Content-Type: text/html; charset=UTF-8');
         }
       }
 
-      function renderTicket(participant, bannerText, adminWaOverride, waGroupOverride) {
+      function renderTicket(participant, bannerText, adminWaOverride, adminWa2Override, waGroupOverride) {
         currentParticipant = participant;
         document.getElementById('tk-code').textContent = participant.reg_code;
         document.getElementById('tk-nama').textContent = participant.nama_lengkap;
@@ -492,7 +504,11 @@ header('Content-Type: text/html; charset=UTF-8');
         });
 
         const waBtn = document.getElementById('btn-wa-confirm');
+        const waBtn2 = document.getElementById('btn-wa-confirm-2');
         const waTarget = normalizeWaClient(adminWaOverride !== undefined ? adminWaOverride : ADMIN_WA);
+        const waTarget2 = normalizeWaClient(adminWa2Override !== undefined ? adminWa2Override : ADMIN_WA_2);
+        const hasBoth = Boolean(waTarget && waTarget2);
+
         if (waTarget) {
           const msg = [
             'Assalamualaikum Panitia Dauroh Syaikh Dr. Amin Al Anshori,',
@@ -504,9 +520,27 @@ header('Content-Type: text/html; charset=UTF-8');
             'Mohon konfirmasi pendaftaran saya. Jazakumullahu khairan.',
           ].join('\n');
           waBtn.href = 'https://wa.me/' + waTarget + '?text=' + encodeURIComponent(msg);
+          waBtn.textContent = hasBoth ? 'Konfirmasi ke CP 1 (WA)' : 'Konfirmasi ke WA Panitia';
           waBtn.classList.remove('hidden');
         } else {
           waBtn.classList.add('hidden');
+        }
+
+        if (waTarget2) {
+          const msg2 = [
+            'Assalamualaikum Panitia Dauroh Syaikh Dr. Amin Al Anshori,',
+            'Saya telah mendaftar dengan data berikut:',
+            'Kode Registrasi: ' + participant.reg_code,
+            'Nama: ' + participant.nama_lengkap,
+            'Pesantren: ' + participant.nama_pesantren,
+            'Yayasan: ' + participant.nama_yayasan,
+            'Mohon konfirmasi pendaftaran saya. Jazakumullahu khairan.',
+          ].join('\n');
+          waBtn2.href = 'https://wa.me/' + waTarget2 + '?text=' + encodeURIComponent(msg2);
+          waBtn2.textContent = hasBoth ? 'Konfirmasi ke CP 2 (WA)' : 'Konfirmasi ke WA CP 2';
+          waBtn2.classList.remove('hidden');
+        } else {
+          waBtn2.classList.add('hidden');
         }
 
         const waGroupBox = document.getElementById('wa-group-box');
@@ -737,6 +771,7 @@ header('Content-Type: text/html; charset=UTF-8');
               data.participant,
               'Pendaftaran berhasil disimpan. Wajib gabung grup WhatsApp di bawah ini, lalu simpan kartu QR Code untuk registrasi kedatangan.',
               data.stats ? data.stats.admin_wa : ADMIN_WA,
+              data.stats ? data.stats.admin_wa_2 : ADMIN_WA_2,
               data.stats ? data.stats.wa_group_url : WA_GROUP_URL
             );
             window.DaurohAlert.success(
@@ -793,6 +828,7 @@ header('Content-Type: text/html; charset=UTF-8');
             data.participant,
             'Data pendaftaran ditemukan. Pastikan Anda sudah bergabung di grup WhatsApp peserta dan tunjukkan QR Code saat kedatangan.',
             data.stats ? data.stats.admin_wa : ADMIN_WA,
+            data.stats ? data.stats.admin_wa_2 : ADMIN_WA_2,
             data.stats ? data.stats.wa_group_url : WA_GROUP_URL
           );
           window.DaurohAlert.toast('success', 'Kartu peserta ditemukan');

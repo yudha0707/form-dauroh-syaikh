@@ -74,6 +74,7 @@ function init_schema(PDO $pdo): void
         'event_subtitle' => 'Khusus Asatidzah Mampu Berbahasa Arab Aktif dan Pasif',
         'event_info' => '',
         'admin_wa' => '',
+        'admin_wa_2' => '',
         'wa_group_url' => 'https://chat.whatsapp.com/EeMRsKnmCmbIfxhtWkUaeB',
         'scan_pin' => '2026',
         'admin_username' => 'admin',
@@ -170,6 +171,7 @@ function get_registration_stats(PDO $pdo): array
         'event_subtitle' => $settings['event_subtitle'] ?? 'Khusus Asatidzah Mampu Berbahasa Arab Aktif dan Pasif',
         'event_info' => $settings['event_info'] ?? '',
         'admin_wa' => $settings['admin_wa'] ?? '',
+        'admin_wa_2' => $settings['admin_wa_2'] ?? '',
         'wa_group_url' => $settings['wa_group_url'] ?? 'https://chat.whatsapp.com/EeMRsKnmCmbIfxhtWkUaeB',
         'scan_pin' => $settings['scan_pin'] ?? '2026',
     ];

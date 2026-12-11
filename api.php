@@ -368,6 +368,7 @@ try {
 
             $isOpen = !empty($input['is_open']) ? '1' : '0';
             $adminWa = clean_text($input['admin_wa'] ?? '', 30);
+            $adminWa2 = clean_text($input['admin_wa_2'] ?? '', 30);
             $waGroupUrl = clean_text($input['wa_group_url'] ?? '', 250);
             $scanPin = clean_text($input['scan_pin'] ?? '', 20);
             $eventInfo = clean_text($input['event_info'] ?? '', 600);
@@ -379,6 +380,7 @@ try {
             set_setting($pdo, 'quota', (string) $quota);
             set_setting($pdo, 'is_open', $isOpen);
             set_setting($pdo, 'admin_wa', $adminWa);
+            set_setting($pdo, 'admin_wa_2', $adminWa2);
             set_setting($pdo, 'wa_group_url', $waGroupUrl);
             set_setting($pdo, 'scan_pin', $scanPin);
             set_setting($pdo, 'event_info', $eventInfo);
