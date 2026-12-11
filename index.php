@@ -79,7 +79,7 @@ header('Content-Type: text/html; charset=UTF-8');
         <?= htmlspecialchars($stats['event_title'], ENT_QUOTES, 'UTF-8') ?>
       </h1>
       <p class="mt-1.5 text-sm sm:text-base text-zinc-600">
-        <?= htmlspecialchars($stats['event_aka'], ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($stats['event_subtitle'], ENT_QUOTES, 'UTF-8') ?>
+        <?= htmlspecialchars($stats['event_subtitle'], ENT_QUOTES, 'UTF-8') ?>
       </p>
 
       <?php if (trim($stats['event_info']) !== ''): ?>

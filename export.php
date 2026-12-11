@@ -58,7 +58,7 @@ $colWidths = [6, 18, 28, 18, 36, 26, 26, 26, 22, 22, 24, 16, 20, 20];
 $sheetRowsXml = '';
 // Title banner row
 $sheetRowsXml .= '<row r="1" ht="26" customHeight="1">'
-    . '<c r="A1" t="inlineStr" s="2"><is><t>' . xml_esc('DATA PENDAFTAR DAUROH KITAB SYAIKH AMIN MUHAMMAD AMIN (DR. AMIN AL ANSHORI)') . '</t></is></c>'
+    . '<c r="A1" t="inlineStr" s="2"><is><t>' . xml_esc('DATA PENDAFTAR DAUROH KITAB SYAIKH DR. AMIN AL ANSHORI') . '</t></is></c>'
     . '</row>';
 
 // Export timestamp row

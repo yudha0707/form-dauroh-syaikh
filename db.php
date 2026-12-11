@@ -69,8 +69,8 @@ function init_schema(PDO $pdo): void
     $defaults = [
         'quota' => '100',
         'is_open' => '1',
-        'event_title' => 'Dauroh Kitab Bersama Syaikh Amin Muhammad Amin',
-        'event_aka' => 'Syaikh Dr. Amin Al Anshori',
+        'event_title' => 'Dauroh Kitab Bersama Syaikh Dr. Amin Al Anshori',
+        'event_aka' => '',
         'event_subtitle' => 'Khusus Asatidzah Mampu Berbahasa Arab Aktif dan Pasif',
         'event_info' => '',
         'admin_wa' => '',
@@ -84,6 +84,10 @@ function init_schema(PDO $pdo): void
     foreach ($defaults as $k => $v) {
         $stmt->execute([':key' => $k, ':value' => $v]);
     }
+
+    // Pastikan nama Syaikh di database lama ikut diperbarui
+    $pdo->exec("UPDATE settings SET value = 'Dauroh Kitab Bersama Syaikh Dr. Amin Al Anshori' WHERE key = 'event_title' AND value LIKE '%Amin Muhammad Amin%'");
+    $pdo->exec("UPDATE settings SET value = '' WHERE key = 'event_aka' AND value = 'Syaikh Dr. Amin Al Anshori'");
 }
 
 function get_all_settings(PDO $pdo): array
@@ -159,8 +163,8 @@ function get_registration_stats(PDO $pdo): array
         'is_open' => $isOpenFlag,
         'is_full' => $isFull,
         'can_register' => $canRegister,
-        'event_title' => $settings['event_title'] ?? 'Dauroh Kitab Bersama Syaikh Amin Muhammad Amin',
-        'event_aka' => $settings['event_aka'] ?? 'Syaikh Dr. Amin Al Anshori',
+        'event_title' => $settings['event_title'] ?? 'Dauroh Kitab Bersama Syaikh Dr. Amin Al Anshori',
+        'event_aka' => $settings['event_aka'] ?? '',
         'event_subtitle' => $settings['event_subtitle'] ?? 'Khusus Asatidzah Mampu Berbahasa Arab Aktif dan Pasif',
         'event_info' => $settings['event_info'] ?? '',
         'admin_wa' => $settings['admin_wa'] ?? '',
