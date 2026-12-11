@@ -34,6 +34,8 @@ header('Content-Type: text/html; charset=UTF-8');
   <style>
     :focus-visible { outline: 2px solid #065f46; outline-offset: 2px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="assets/notify.js"></script>
 </head>
 <body class="bg-[#FAF9F6] text-zinc-900 font-sans antialiased min-h-screen flex flex-col">
 
@@ -107,17 +109,22 @@ header('Content-Type: text/html; charset=UTF-8');
               });
               const data = await res.json();
               if (!res.ok || !data.ok) {
+                const msg = data.message || 'PIN salah.';
                 alertEl.className = 'mt-4 px-3.5 py-2.5 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-                alertEl.textContent = data.message || 'PIN salah.';
+                alertEl.textContent = msg;
                 alertEl.classList.remove('hidden');
+                window.DaurohAlert.error('PIN Scanner Salah', msg);
                 document.getElementById('scan_pin_input').select();
                 return;
               }
+              await window.DaurohAlert.toast('success', 'PIN benar, membuka scanner...');
               window.location.reload();
             } catch (err) {
+              const msg = 'Koneksi ke server gagal. Coba lagi.';
               alertEl.className = 'mt-4 px-3.5 py-2.5 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-              alertEl.textContent = 'Koneksi ke server gagal. Coba lagi.';
+              alertEl.textContent = msg;
               alertEl.classList.remove('hidden');
+              window.DaurohAlert.error('Gangguan Koneksi', msg);
             } finally {
               btn.disabled = false;
               btn.textContent = 'Buka Scanner';
@@ -330,9 +337,11 @@ header('Content-Type: text/html; charset=UTF-8');
 
           if (!res.ok || !data.ok) {
             playBeep(false);
+            const msg = data.message || 'Kode tidak terdaftar.';
             scanResultEl.className = 'mt-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-            scanResultEl.textContent = data.message || 'Kode tidak terdaftar.';
+            scanResultEl.textContent = msg;
             scanCardEl.classList.add('hidden');
+            window.DaurohAlert.error('QR Tidak Terdaftar', msg);
             return;
           }
 
@@ -341,6 +350,12 @@ header('Content-Type: text/html; charset=UTF-8');
             ? 'mt-4 px-4 py-3 rounded-lg text-sm border bg-amber-50 text-amber-800 border-amber-200'
             : 'mt-4 px-4 py-3 rounded-lg text-sm border bg-emerald-50 text-emerald-900 border-emerald-200';
           scanResultEl.textContent = data.message;
+
+          if (data.status === 'already_checked_in') {
+            window.DaurohAlert.warning('Peserta Sudah Hadir', data.message);
+          } else {
+            window.DaurohAlert.toast('success', data.message);
+          }
 
           const p = data.participant;
           document.getElementById('sc-code').textContent = p.reg_code;
@@ -492,6 +507,12 @@ header('Content-Type: text/html; charset=UTF-8');
       const lockBtn = document.getElementById('btn-lock-scan');
       if (lockBtn) {
         lockBtn.addEventListener('click', async () => {
+          const ok = await window.DaurohAlert.confirmAction({
+            title: 'Kunci Halaman Scanner?',
+            text: 'Anda perlu memasukkan PIN lagi untuk membuka kamera scanner.',
+            confirmText: 'Ya, Kunci',
+          });
+          if (!ok) return;
           stopCamera();
           await fetch('api.php?action=scan_lock', { method: 'POST' });
           window.location.reload();

@@ -392,6 +392,8 @@ header('Content-Type: text/html; charset=UTF-8');
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="assets/notify.js"></script>
   <script src="assets/qrcode.js"></script>
   <script>
     (function () {
@@ -611,6 +613,7 @@ header('Content-Type: text/html; charset=UTF-8');
         link.download = 'kartu-dauroh-' + p.reg_code + '.png';
         link.href = out.toDataURL('image/png');
         link.click();
+        window.DaurohAlert.toast('success', 'Kartu QR berhasil diunduh');
       });
 
       document.getElementById('btn-print-card').addEventListener('click', () => window.print());
@@ -684,6 +687,7 @@ header('Content-Type: text/html; charset=UTF-8');
             alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
             alertEl.textContent = 'Mohon centang seluruh pernyataan pada bagian 2. Konfirmasi terlebih dahulu.';
             alertEl.classList.remove('hidden');
+            window.DaurohAlert.warning('Konfirmasi Wajib Dicentang', 'Mohon centang ketiga pernyataan pada bagian 2. Konfirmasi terlebih dahulu.');
             const firstMissing = regForm.elements[missingConfirms[0]];
             if (firstMissing) {
               firstMissing.focus();
@@ -716,11 +720,13 @@ header('Content-Type: text/html; charset=UTF-8');
             const data = await res.json();
 
             if (!res.ok || !data.ok) {
+              const errMsg = data.message || 'Gagal mengirim pendaftaran. Periksa kembali isian Anda.';
               alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-              alertEl.textContent = data.message || 'Gagal mengirim pendaftaran. Periksa kembali isian Anda.';
+              alertEl.textContent = errMsg;
               alertEl.classList.remove('hidden');
               if (data.errors) showFieldErrors(data.errors);
               if (data.stats) updateSeatStrip(data.stats);
+              window.DaurohAlert.error('Pendaftaran Belum Berhasil', errMsg);
               alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
               return;
             }
@@ -733,10 +739,16 @@ header('Content-Type: text/html; charset=UTF-8');
               data.stats ? data.stats.admin_wa : ADMIN_WA,
               data.stats ? data.stats.wa_group_url : WA_GROUP_URL
             );
+            window.DaurohAlert.success(
+              'Pendaftaran Berhasil',
+              'Kode Registrasi Anda: ' + data.participant.reg_code + '. Silakan segera gabung grup WhatsApp peserta dan simpan kartu QR Code Anda.'
+            );
           } catch (err) {
+            const netMsg = 'Koneksi ke server gagal. Periksa jaringan Anda lalu coba lagi.';
             alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-            alertEl.textContent = 'Koneksi ke server gagal. Periksa jaringan Anda lalu coba lagi.';
+            alertEl.textContent = netMsg;
             alertEl.classList.remove('hidden');
+            window.DaurohAlert.error('Gangguan Koneksi', netMsg);
           } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Kirim Pendaftaran & Buat QR Code';
@@ -754,9 +766,11 @@ header('Content-Type: text/html; charset=UTF-8');
         lookupAlert.classList.add('hidden');
         const q = document.getElementById('lookup_q').value.trim();
         if (!q) {
+          const msg = 'Masukkan Kode Registrasi atau Nomor WhatsApp Anda.';
           lookupAlert.className = 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-          lookupAlert.textContent = 'Masukkan Kode Registrasi atau Nomor WhatsApp Anda.';
+          lookupAlert.textContent = msg;
           lookupAlert.classList.remove('hidden');
+          window.DaurohAlert.warning('Data Pencarian Kosong', msg);
           return;
         }
 
@@ -767,9 +781,11 @@ header('Content-Type: text/html; charset=UTF-8');
           const res = await fetch('api.php?action=lookup&q=' + encodeURIComponent(q));
           const data = await res.json();
           if (!res.ok || !data.ok) {
+            const msg = data.message || 'Data pendaftaran tidak ditemukan.';
             lookupAlert.className = 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-            lookupAlert.textContent = data.message || 'Data pendaftaran tidak ditemukan.';
+            lookupAlert.textContent = msg;
             lookupAlert.classList.remove('hidden');
+            window.DaurohAlert.error('Data Tidak Ditemukan', msg);
             return;
           }
 
@@ -779,10 +795,13 @@ header('Content-Type: text/html; charset=UTF-8');
             data.stats ? data.stats.admin_wa : ADMIN_WA,
             data.stats ? data.stats.wa_group_url : WA_GROUP_URL
           );
+          window.DaurohAlert.toast('success', 'Kartu peserta ditemukan');
         } catch (err) {
+          const msg = 'Gagal menghubungi server. Coba beberapa saat lagi.';
           lookupAlert.className = 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-          lookupAlert.textContent = 'Gagal menghubungi server. Coba beberapa saat lagi.';
+          lookupAlert.textContent = msg;
           lookupAlert.classList.remove('hidden');
+          window.DaurohAlert.error('Gangguan Koneksi', msg);
         } finally {
           lookupBtn.disabled = false;
           lookupBtn.textContent = 'Cari Kartu';

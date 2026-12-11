@@ -36,6 +36,8 @@ header('Content-Type: text/html; charset=UTF-8');
   <style>
     :focus-visible { outline: 2px solid #065f46; outline-offset: 2px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="assets/notify.js"></script>
 </head>
 <body class="bg-[#FAF9F6] text-zinc-900 font-sans antialiased min-h-screen flex flex-col">
 
@@ -118,16 +120,21 @@ header('Content-Type: text/html; charset=UTF-8');
               });
               const data = await res.json();
               if (!res.ok || !data.ok) {
+                const msg = data.message || 'Gagal masuk.';
                 alertEl.className = 'mt-4 px-3.5 py-2.5 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-                alertEl.textContent = data.message || 'Gagal masuk.';
+                alertEl.textContent = msg;
                 alertEl.classList.remove('hidden');
+                window.DaurohAlert.error('Gagal Masuk', msg);
                 return;
               }
+              await window.DaurohAlert.toast('success', 'Berhasil masuk ke panel panitia');
               window.location.reload();
             } catch (err) {
+              const msg = 'Koneksi ke server gagal. Coba lagi.';
               alertEl.className = 'mt-4 px-3.5 py-2.5 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-              alertEl.textContent = 'Koneksi ke server gagal. Coba lagi.';
+              alertEl.textContent = msg;
               alertEl.classList.remove('hidden');
+              window.DaurohAlert.error('Gangguan Koneksi', msg);
             } finally {
               btn.disabled = false;
               btn.textContent = 'Masuk';
@@ -461,6 +468,12 @@ header('Content-Type: text/html; charset=UTF-8');
           });
 
           document.getElementById('btn-logout').addEventListener('click', async () => {
+            const ok = await window.DaurohAlert.confirmAction({
+              title: 'Keluar dari Panel Panitia?',
+              text: 'Anda perlu masuk kembali untuk mengelola data pendaftar.',
+              confirmText: 'Ya, Keluar',
+            });
+            if (!ok) return;
             await fetch('api.php?action=admin_logout', { method: 'POST' });
             window.location.reload();
           });
@@ -591,6 +604,14 @@ header('Content-Type: text/html; charset=UTF-8');
             }
 
             if (act === 'checkin' || act === 'undo') {
+              if (act === 'undo') {
+                const okUndo = await window.DaurohAlert.confirmAction({
+                  title: 'Batalkan Status Hadir?',
+                  text: 'Status kehadiran "' + row.nama_lengkap + '" akan dikembalikan menjadi Belum Hadir.',
+                  confirmText: 'Ya, Batalkan',
+                });
+                if (!okUndo) return;
+              }
               btn.disabled = true;
               try {
                 const res = await fetch('api.php?action=admin_checkin', {
@@ -600,9 +621,12 @@ header('Content-Type: text/html; charset=UTF-8');
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
-                  showListAlert('error', data.message || 'Gagal memperbarui kehadiran.');
+                  const msg = data.message || 'Gagal memperbarui kehadiran.';
+                  showListAlert('error', msg);
+                  window.DaurohAlert.error('Gagal Memperbarui', msg);
                 } else {
                   showListAlert('success', data.message);
+                  window.DaurohAlert.toast('success', data.message);
                   await loadRegistrations();
                 }
               } finally {
@@ -612,7 +636,11 @@ header('Content-Type: text/html; charset=UTF-8');
             }
 
             if (act === 'delete') {
-              const ok = window.confirm('Hapus data pendaftar "' + row.nama_lengkap + '" (' + row.reg_code + ')? Kursi akan otomatis kembali ke kuota.');
+              const ok = await window.DaurohAlert.confirmDelete({
+                title: 'Hapus Data Pendaftar?',
+                text: 'Data "' + row.nama_lengkap + '" (' + row.reg_code + ') akan dihapus permanen dan kursi otomatis kembali ke kuota.',
+                confirmText: 'Ya, Hapus Data',
+              });
               if (!ok) return;
               btn.disabled = true;
               try {
@@ -623,9 +651,12 @@ header('Content-Type: text/html; charset=UTF-8');
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
-                  showListAlert('error', data.message || 'Gagal menghapus data.');
+                  const msg = data.message || 'Gagal menghapus data.';
+                  showListAlert('error', msg);
+                  window.DaurohAlert.error('Gagal Menghapus', msg);
                 } else {
                   showListAlert('success', data.message);
+                  window.DaurohAlert.success('Data Dihapus', data.message);
                   await loadRegistrations();
                 }
               } finally {
@@ -692,9 +723,11 @@ header('Content-Type: text/html; charset=UTF-8');
               const data = await res.json();
 
               if (!res.ok || !data.ok) {
+                const msg = data.message || 'Kode tidak ditemukan.';
                 scanResultEl.className = 'mt-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-                scanResultEl.textContent = data.message || 'Kode tidak ditemukan.';
+                scanResultEl.textContent = msg;
                 scanCardEl.classList.add('hidden');
+                window.DaurohAlert.error('QR Tidak Terdaftar', msg);
                 return;
               }
 
@@ -702,6 +735,12 @@ header('Content-Type: text/html; charset=UTF-8');
                 ? 'mt-4 px-4 py-3 rounded-lg text-sm border bg-amber-50 text-amber-800 border-amber-200'
                 : 'mt-4 px-4 py-3 rounded-lg text-sm border bg-emerald-50 text-emerald-900 border-emerald-200';
               scanResultEl.textContent = data.message;
+
+              if (data.status === 'already_checked_in') {
+                window.DaurohAlert.warning('Peserta Sudah Hadir', data.message);
+              } else {
+                window.DaurohAlert.toast('success', data.message);
+              }
 
               const p = data.participant;
               document.getElementById('sc-code').textContent = p.reg_code;
@@ -859,16 +898,24 @@ header('Content-Type: text/html; charset=UTF-8');
                 }),
               });
               const data = await res.json();
+              const msg = data.message || 'Gagal menyimpan pengaturan.';
               settingsAlert.className = (!res.ok || !data.ok)
                 ? 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200'
                 : 'mb-4 px-4 py-3 rounded-lg text-sm border bg-emerald-50 text-emerald-900 border-emerald-200';
-              settingsAlert.textContent = data.message || 'Gagal menyimpan pengaturan.';
+              settingsAlert.textContent = msg;
               if (data.stats) updateStatsUI(data.stats);
               settingsAlert.classList.remove('hidden');
+              if (!res.ok || !data.ok) {
+                window.DaurohAlert.error('Gagal Menyimpan', msg);
+              } else {
+                window.DaurohAlert.success('Pengaturan Disimpan', msg);
+              }
             } catch (err) {
+              const msg = 'Gagal terhubung ke server.';
               settingsAlert.className = 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-              settingsAlert.textContent = 'Gagal terhubung ke server.';
+              settingsAlert.textContent = msg;
               settingsAlert.classList.remove('hidden');
+              window.DaurohAlert.error('Gangguan Koneksi', msg);
             } finally {
               saveSettingsBtn.disabled = false;
               saveSettingsBtn.textContent = 'Simpan Pengaturan';
@@ -897,19 +944,25 @@ header('Content-Type: text/html; charset=UTF-8');
                 }),
               });
               const data = await res.json();
+              const msg = data.message || 'Gagal memperbarui akun.';
               accountAlert.className = (!res.ok || !data.ok)
                 ? 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200'
                 : 'mb-4 px-4 py-3 rounded-lg text-sm border bg-emerald-50 text-emerald-900 border-emerald-200';
-              accountAlert.textContent = data.message || 'Gagal memperbarui akun.';
+              accountAlert.textContent = msg;
               if (res.ok && data.ok) {
                 document.getElementById('current_password').value = '';
                 document.getElementById('new_password').value = '';
+                window.DaurohAlert.success('Akun Diperbarui', msg);
+              } else {
+                window.DaurohAlert.error('Gagal Memperbarui Akun', msg);
               }
               accountAlert.classList.remove('hidden');
             } catch (err) {
+              const msg = 'Gagal terhubung ke server.';
               accountAlert.className = 'mb-4 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
-              accountAlert.textContent = 'Gagal terhubung ke server.';
+              accountAlert.textContent = msg;
               accountAlert.classList.remove('hidden');
+              window.DaurohAlert.error('Gangguan Koneksi', msg);
             } finally {
               saveAccountBtn.disabled = false;
               saveAccountBtn.textContent = 'Perbarui Akun';
