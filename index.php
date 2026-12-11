@@ -210,14 +210,9 @@ header('Content-Type: text/html; charset=UTF-8');
 
               <div id="institution-fields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <div>
-                  <label for="tempat_mengajar" class="block text-sm font-medium text-zinc-800 mb-1.5">Tempat Mengajar <span class="text-red-700">*</span></label>
+                  <label for="tempat_mengajar" class="block text-sm font-medium text-zinc-800 mb-1.5">Mengajar di Sekolah <span class="text-red-700">*</span></label>
                   <input type="text" id="tempat_mengajar" name="tempat_mengajar" maxlength="180" placeholder="Unit atau lembaga tempat mengajar" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
                   <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="tempat_mengajar"></p>
-                </div>
-                <div>
-                  <label for="nama_pesantren" class="block text-sm font-medium text-zinc-800 mb-1.5">Nama Pesantren <span class="text-red-700">*</span></label>
-                  <input type="text" id="nama_pesantren" name="nama_pesantren" maxlength="180" placeholder="Nama pondok pesantren" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
-                  <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_pesantren"></p>
                 </div>
                 <div>
                   <label for="nama_yayasan" class="block text-sm font-medium text-zinc-800 mb-1.5">Nama Yayasan <span class="text-red-700">*</span></label>
@@ -353,10 +348,6 @@ header('Content-Type: text/html; charset=UTF-8');
             <div id="ticket-institution-fields">
               <dt class="text-xs font-medium text-zinc-500">Tempat Mengajar</dt>
               <dd id="tk-tempat" class="mt-0.5 font-medium text-zinc-900"></dd>
-            </div>
-            <div id="ticket-pesantren-field">
-              <dt class="text-xs font-medium text-zinc-500">Nama Pesantren</dt>
-              <dd id="tk-pesantren" class="mt-0.5 font-medium text-zinc-900"></dd>
             </div>
             <div id="ticket-yayasan-field">
               <dt class="text-xs font-medium text-zinc-500">Nama Yayasan</dt>
@@ -495,12 +486,10 @@ header('Content-Type: text/html; charset=UTF-8');
         const personalRegistration = participant.registration_type === 'pribadi';
         document.getElementById('tk-registration-type').textContent = personalRegistration ? 'Pribadi' : 'Utusan Lembaga';
         document.getElementById('ticket-institution-fields').classList.toggle('hidden', personalRegistration);
-        document.getElementById('ticket-pesantren-field').classList.toggle('hidden', personalRegistration);
         document.getElementById('ticket-yayasan-field').classList.toggle('hidden', personalRegistration);
         document.getElementById('tk-nama').textContent = participant.nama_lengkap;
         document.getElementById('tk-wa').textContent = participant.no_wa;
         document.getElementById('tk-tempat').textContent = participant.tempat_mengajar;
-        document.getElementById('tk-pesantren').textContent = participant.nama_pesantren;
         document.getElementById('tk-yayasan').textContent = participant.nama_yayasan;
         document.getElementById('tk-alamat').textContent = participant.alamat_lengkap;
 
@@ -712,11 +701,11 @@ header('Content-Type: text/html; charset=UTF-8');
 
         function updateRegistrationTypeUI() {
           const personal = selectedRegistrationType() === 'pribadi';
-          institutionFields.classList.toggle('hidden', personal);
+          institutionFields.classList.remove('hidden');
           personalConfirmation.classList.toggle('hidden', !personal);
-          ['tempat_mengajar', 'nama_pesantren', 'nama_yayasan'].forEach((name) => {
+          ['tempat_mengajar', 'nama_yayasan'].forEach((name) => {
             const field = regForm.elements[name];
-            if (field) field.required = !personal;
+            if (field) field.required = true;
           });
           document.getElementById('registration-type-institution-box').className = 'flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer ' + (personal ? 'border-stone-200 hover:bg-stone-50' : 'border-emerald-700 bg-emerald-50/60');
           document.getElementById('registration-type-personal-box').className = 'flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer ' + (personal ? 'border-emerald-700 bg-emerald-50/60' : 'border-stone-200 hover:bg-stone-50');
@@ -795,7 +784,6 @@ header('Content-Type: text/html; charset=UTF-8');
             alamat_lengkap: regForm.alamat_lengkap.value.trim(),
             no_wa: regForm.no_wa.value.trim(),
             tempat_mengajar: regForm.tempat_mengajar.value.trim(),
-            nama_pesantren: regForm.nama_pesantren.value.trim(),
             nama_yayasan: regForm.nama_yayasan.value.trim(),
             konfirmasi_bahasa: regForm.konfirmasi_bahasa.checked ? 1 : 0,
             konfirmasi_selesai: regForm.konfirmasi_selesai.checked ? 1 : 0,

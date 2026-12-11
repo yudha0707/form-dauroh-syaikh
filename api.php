@@ -55,7 +55,6 @@ try {
             $noWaRaw = clean_text($input['no_wa'] ?? '', 30);
             $noWaNorm = normalize_wa($noWaRaw);
             $tempatMengajar = clean_text($input['tempat_mengajar'] ?? '', 180);
-            $namaPesantren = clean_text($input['nama_pesantren'] ?? '', 180);
             $namaYayasan = clean_text($input['nama_yayasan'] ?? '', 180);
             $kIzinPribadi = !empty($input['konfirmasi_izin_pribadi']) ? 1 : 0;
 
@@ -76,9 +75,6 @@ try {
             if ($registrationType === 'utusan_lembaga') {
                 if ($tempatMengajar === '') {
                     $errors['tempat_mengajar'] = 'Tempat mengajar wajib diisi.';
-                }
-                if ($namaPesantren === '') {
-                    $errors['nama_pesantren'] = 'Nama pesantren wajib diisi.';
                 }
                 if ($namaYayasan === '') {
                     $errors['nama_yayasan'] = 'Nama yayasan wajib diisi.';
@@ -156,7 +152,7 @@ try {
                     ':no_wa_norm' => $noWaNorm,
                     ':registration_type' => $registrationType,
                     ':tempat' => $tempatMengajar,
-                    ':pesantren' => $namaPesantren,
+                    ':pesantren' => '',
                     ':yayasan' => $namaYayasan,
                     ':konfirmasi_izin_pribadi' => $kIzinPribadi,
                     ':created_at' => $now,

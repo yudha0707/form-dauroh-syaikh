@@ -44,7 +44,6 @@ $headers = [
     'Jenis Pendaftaran',
     'Alamat Lengkap',
     'Tempat Mengajar',
-    'Nama Pesantren',
     'Nama Yayasan',
     'Konfirmasi Izin Pribadi',
     'Bahasa Arab Aktif & Pasif',
@@ -55,7 +54,7 @@ $headers = [
     'Waktu Mendaftar',
 ];
 
-$colWidths = [6, 18, 28, 18, 20, 36, 26, 26, 26, 28, 22, 22, 24, 16, 20, 20];
+$colWidths = [6, 18, 28, 18, 20, 36, 26, 26, 28, 22, 22, 24, 16, 20, 20];
 
 $sheetRowsXml = '';
 // Title banner row
@@ -86,7 +85,6 @@ foreach ($rows as $idx => $r) {
         ((string) ($r['registration_type'] ?? 'utusan_lembaga') === 'pribadi') ? 'Pribadi' : 'Utusan Lembaga',
         (string) $r['alamat_lengkap'],
         (string) $r['tempat_mengajar'],
-        (string) $r['nama_pesantren'],
         (string) $r['nama_yayasan'],
         ((int) ($r['konfirmasi_izin_pribadi'] ?? 0) === 1) ? 'Ya' : 'Tidak',
         ((int) $r['konfirmasi_bahasa'] === 1) ? 'Ya' : 'Tidak',
