@@ -57,6 +57,7 @@ try {
             $tempatMengajar = clean_text($input['tempat_mengajar'] ?? '', 180);
             $namaYayasan = clean_text($input['nama_yayasan'] ?? '', 180);
             $kIzinPribadi = !empty($input['konfirmasi_izin_pribadi']) ? 1 : 0;
+            $waGroupJoined = !empty($input['wa_group_joined']);
 
             $kBahasa = !empty($input['konfirmasi_bahasa']) ? 1 : 0;
             $kSelesai = !empty($input['konfirmasi_selesai']) ? 1 : 0;
@@ -72,14 +73,18 @@ try {
             if ($noWaNorm === '' || strlen($noWaNorm) < 9 || strlen($noWaNorm) > 16) {
                 $errors['no_wa'] = 'Masukkan nomor WhatsApp aktif yang valid (contoh: 081234567890).';
             }
-            if ($registrationType === 'utusan_lembaga') {
-                if ($tempatMengajar === '') {
-                    $errors['tempat_mengajar'] = 'Tempat mengajar wajib diisi.';
-                }
-                if ($namaYayasan === '') {
-                    $errors['nama_yayasan'] = 'Nama yayasan wajib diisi.';
-                }
-            } elseif (!$kIzinPribadi) {
+            if ($tempatMengajar === '') {
+                $errors['tempat_mengajar'] = 'Mengajar di Sekolah wajib diisi.';
+            }
+            if ($namaYayasan === '') {
+                $errors['nama_yayasan'] = 'Nama Yayasan wajib diisi.';
+            }
+            if (trim((string) get_registration_stats($pdo)['wa_group_url']) === '') {
+                $errors['wa_group_joined'] = 'Link grup WhatsApp belum diatur oleh panitia. Silakan hubungi panitia.';
+            } elseif (!$waGroupJoined) {
+                $errors['wa_group_joined'] = 'Anda wajib bergabung ke grup WhatsApp peserta dan mencentang konfirmasi.';
+            }
+            if ($registrationType === 'pribadi' && !$kIzinPribadi) {
                 $errors['konfirmasi_pribadi'] = 'Konfirmasi telah mendapat izin secara pribadi wajib dicentang.';
             }
             if (!$kBahasa || !$kSelesai || !$kDisiplin) {

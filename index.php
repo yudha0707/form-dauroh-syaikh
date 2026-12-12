@@ -211,12 +211,12 @@ header('Content-Type: text/html; charset=UTF-8');
               <div id="institution-fields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <div>
                   <label for="tempat_mengajar" class="block text-sm font-medium text-zinc-800 mb-1.5">Mengajar di Sekolah <span class="text-red-700">*</span></label>
-                  <input type="text" id="tempat_mengajar" name="tempat_mengajar" maxlength="180" placeholder="Unit atau lembaga tempat mengajar" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+                  <input type="text" id="tempat_mengajar" name="tempat_mengajar" required maxlength="180" placeholder="Unit atau lembaga tempat mengajar" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
                   <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="tempat_mengajar"></p>
                 </div>
                 <div>
                   <label for="nama_yayasan" class="block text-sm font-medium text-zinc-800 mb-1.5">Nama Yayasan <span class="text-red-700">*</span></label>
-                  <input type="text" id="nama_yayasan" name="nama_yayasan" maxlength="180" placeholder="Nama yayasan menaungi" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
+                  <input type="text" id="nama_yayasan" name="nama_yayasan" required maxlength="180" placeholder="Nama yayasan menaungi" class="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 focus:outline-none">
                   <p class="hidden mt-1 text-xs font-medium text-red-700" data-error-for="nama_yayasan"></p>
                 </div>
               </div>
@@ -257,6 +257,24 @@ header('Content-Type: text/html; charset=UTF-8');
               <p class="hidden mt-2 text-xs font-medium text-red-700" data-error-for="konfirmasi_pribadi"></p>
             </div>
             <p class="hidden mt-2 text-xs font-medium text-red-700" data-error-for="konfirmasi"></p>
+          </div>
+
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-950">Wajib Bergabung ke Grup WhatsApp Peserta</h3>
+              <p class="mt-1 text-sm text-emerald-900">Informasi resmi Dauroh, jadwal, materi, dan koordinasi akan disampaikan melalui grup ini.</p>
+            </div>
+            <a id="registration-wa-group-link" href="<?= htmlspecialchars($stats['wa_group_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900">
+              Buka &amp; Gabung Grup WhatsApp
+            </a>
+            <label for="wa_group_joined" data-confirm-box="wa_group_joined" class="flex items-start gap-3 rounded-lg border border-emerald-200 bg-white p-3.5 cursor-pointer">
+              <input type="checkbox" id="wa_group_joined" name="wa_group_joined" value="1" disabled
+                class="mt-0.5 h-5 w-5 shrink-0 accent-emerald-800">
+              <span class="text-sm leading-relaxed text-zinc-800">Saya sudah bergabung ke Grup WhatsApp Peserta Dauroh. <span class="text-red-700">*</span></span>
+            </label>
+            <p class="hidden text-xs font-medium text-red-700" data-error-for="wa_group_joined"></p>
+            <p id="wa-group-instruction" class="text-xs text-emerald-800">Klik tombol “Buka &amp; Gabung Grup WhatsApp” terlebih dahulu. Setelah bergabung, kembali ke formulir dan centang konfirmasi.</p>
           </div>
 
           <div class="pt-2">
@@ -694,6 +712,24 @@ header('Content-Type: text/html; charset=UTF-8');
         const typePersonal = document.getElementById('registration_type_personal');
         const institutionFields = document.getElementById('institution-fields');
         const personalConfirmation = document.getElementById('personal-confirmation');
+        const waGroupLink = document.getElementById('registration-wa-group-link');
+        const waGroupJoined = document.getElementById('wa_group_joined');
+        let waGroupOpened = false;
+        if (waGroupLink && waGroupJoined) {
+          waGroupLink.addEventListener('click', () => {
+            waGroupOpened = true;
+            waGroupJoined.disabled = false;
+            document.getElementById('wa-group-instruction').textContent = 'Jika sudah bergabung di grup, centang pernyataan di atas.';
+          });
+        }
+        if (waGroupJoined) {
+          waGroupJoined.addEventListener('change', () => {
+            if (waGroupJoined.checked) {
+              const err = regForm.querySelector('[data-error-for="wa_group_joined"]');
+              if (err) { err.classList.add('hidden'); err.textContent = ''; }
+            }
+          });
+        }
 
         function selectedRegistrationType() {
           return typePersonal && typePersonal.checked ? 'pribadi' : 'utusan_lembaga';
@@ -778,6 +814,30 @@ header('Content-Type: text/html; charset=UTF-8');
             return;
           }
 
+          if (!regForm.tempat_mengajar.value.trim() || !regForm.nama_yayasan.value.trim()) {
+            const errors = {};
+            if (!regForm.tempat_mengajar.value.trim()) errors.tempat_mengajar = 'Mengajar di Sekolah wajib diisi.';
+            if (!regForm.nama_yayasan.value.trim()) errors.nama_yayasan = 'Nama Yayasan wajib diisi.';
+            showFieldErrors(errors);
+            alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
+            alertEl.textContent = 'Mengajar di Sekolah dan Nama Yayasan wajib diisi untuk semua jenis pendaftaran.';
+            alertEl.classList.remove('hidden');
+            window.DaurohAlert.warning('Data Belum Lengkap', alertEl.textContent);
+            const first = !regForm.tempat_mengajar.value.trim() ? regForm.tempat_mengajar : regForm.nama_yayasan;
+            first.focus(); first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          if (!waGroupOpened || !waGroupJoined || !waGroupJoined.checked) {
+            showFieldErrors({ wa_group_joined: 'Buka tautan grup WhatsApp, bergabung, lalu centang konfirmasi.' });
+            alertEl.className = 'mb-6 px-4 py-3 rounded-lg text-sm border bg-red-50 text-red-800 border-red-200';
+            alertEl.textContent = 'Anda wajib bergabung ke grup WhatsApp peserta sebelum mengirim pendaftaran.';
+            alertEl.classList.remove('hidden');
+            window.DaurohAlert.warning('Wajib Gabung Grup WhatsApp', alertEl.textContent);
+            document.getElementById('wa-group-instruction').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
           const payload = {
             registration_type: registrationType,
             nama_lengkap: regForm.nama_lengkap.value.trim(),
@@ -789,6 +849,7 @@ header('Content-Type: text/html; charset=UTF-8');
             konfirmasi_selesai: regForm.konfirmasi_selesai.checked ? 1 : 0,
             konfirmasi_disiplin: regForm.konfirmasi_disiplin.checked ? 1 : 0,
             konfirmasi_izin_pribadi: registrationType === 'pribadi' && regForm.elements[personalConfirmName].checked ? 1 : 0,
+            wa_group_joined: waGroupJoined.checked ? 1 : 0,
           };
 
           submitBtn.disabled = true;
